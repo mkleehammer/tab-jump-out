@@ -46,6 +46,32 @@ programming modes indent the whole line when `TAB` is pressed anywhere on it.
 
 `tab-jump-out` works in both graphical frames and terminals.
 
+### `TAB` vs `<tab>`
+
+Emacs has two different events for the Tab key, and which one a keymap binds decides whether
+the binding works everywhere and which binding wins:
+
+- **`TAB`** is the ASCII tab character, code 9.  It is the same event as **`C-i`**, so
+  `(kbd "TAB")`, `(kbd "C-i")`, `"\t"`, `[?\t]` and `[9]` all name it.  A terminal can only send
+  this one.
+- **`<tab>`** is a function key that graphical frames send for the Tab key.  It is written
+  `(kbd "<tab>")` or `[tab]`.
+
+In a graphical frame, Emacs first looks for a binding of `<tab>`.  Only if no active keymap binds
+`<tab>` does it translate the event to `TAB` (through `local-function-key-map`) and look that up.
+So a `<tab>` binding works only in graphical frames, and it beats every `TAB` binding,
+whatever their precedence: a minor mode that binds `<tab>` takes the key from yasnippet fields
+and from `completion-preview-mode`, even though they deliberately override minor modes.
+
+`tab-jump-out` binds `TAB`, so it works in terminals and leaves higher-precedence `TAB` bindings
+in charge.  If you bind your own Tab commands, `TAB` is usually the right choice too.  To see
+which form is in effect, press `C-h k` then the Tab key: the help buffer says `<tab> runs ...`
+when a `<tab>` binding was found, and `TAB (translated from <tab>) runs ...` when Emacs fell
+back to `TAB`.
+
+`S-TAB` is different again.  In graphical frames it arrives as `<S-tab>` and is translated to
+`<backtab>`, so bind `<backtab>` for it.
+
 ## Installation
 
 The package is available on [MELPA](https://melpa.org/), so you can install it with:
