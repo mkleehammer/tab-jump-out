@@ -24,19 +24,27 @@ By default, `TAB` will jump over any of these characters:
 
     } ] ) > : ; ` ' "
 
-This can be configured with the `tab-jump-out-delimiters` variable.  The variable is
+This can be configured with the `tab-jump-out-delimiters` variable (also available through
+`M-x customize-group RET tab-jump-out`).  The variable becomes
 [buffer-local](https://www.gnu.org/software/emacs/manual/html_node/elisp/Buffer_002dLocal-Variables.html)
-so it can have different values for different modes.
+when set, so a mode hook can give it a different value for that mode.
 
-### Indentation behavior
+### Where TAB keeps its normal meaning
 
-If you need to indent a line that starts with one of these characters, remember that Emacs'
-will indent the entire line if you press TAB anywhere on the line in most programming modes.
-If pressing TAB jumps over a character and you wanted to indent, just press TAB again.
+`TAB` still indents and navigates in a few places:
 
-In modes that don’t support indentation with `TAB`, you can temporarily disable
-`tab-jump-out-mode`, use the spacebar to adjust alignment manually, or use rigid-indent-mode
-(C-x TAB).
+- **Indentation.** When only whitespace precedes point on the line, `TAB` indents as usual, so
+  `TAB` on a badly indented `}` fixes the indentation instead of jumping.  Set
+  `tab-jump-out-in-indentation` to `t` to jump there too.
+- **Read-only buffers.** In help, Info and other read-only buffers, `TAB` keeps its own binding.
+- **Other TAB bindings with higher precedence.** Keymaps that override minor modes, such as
+  yasnippet's field keymap and `completion-preview-mode`, still get `TAB`, so you can move
+  between snippet fields and accept completion previews next to a closing delimiter.
+
+Elsewhere, if `TAB` jumps over a character when you wanted to indent, press `TAB` again: most
+programming modes indent the whole line when `TAB` is pressed anywhere on it.
+
+`tab-jump-out` works in both graphical frames and terminals.
 
 ## Installation
 
@@ -49,7 +57,7 @@ If you are using `use-package`, you can use this to enable globally:
 ``` elisp
 (use-package tab-jump-out
   :ensure t
-  :config 
+  :config
   (tab-jump-out-global-mode 1))
 ```
 
@@ -60,32 +68,7 @@ Instead, add a hook to those modes:
 (add-hook 'python-mode-hook #'tab-jump-out-mode)
 ```
 
-You can also do this in use-package with the `:hooks` keyword.
-
-## Interaction with ya-snippet
-
-When editing a snippet template, `TAB` is used to jump between snippet fields.  If the
-character following a field is one `tab-jump-out` would normally jump over, it does so and will
-exit snippet editing early.  
-
-For example, consider a Python snippet like:
-
-    def {1:function_name}({2:args}):
-        {0}
-
-In this case, you can temporarily disable tab-jump-out while expanding snippets:
-
-``` elisp
-(add-hook 'yas-before-expand-snippet-hook 
-          (lambda() (tab-jump-out-mode -1)))
-(add-hook 'yas-after-exit-snippet-hook 
-          (lambda() (tab-jump-out-mode 1)))
-```
-
-
-This unconditionally re-enables the mode afterward.  If you don't use it globally or sometimes
-disable it manually, track its prior state in a local variable and re-enable it only if it was
-previously active.
+You can also do this in use-package with the `:hook` keyword.
 
 ## License
 
