@@ -17,8 +17,7 @@ character again to move past it:
     (|) → ()|
 
 With **tab-jump-out** enabled, pressing `TAB` performs that jump for you — no need to reach for
-Shift or move off the home row. It’s a small change, but one that feels very natural once you try
-it.
+Shift or move off the home row.
 
 By default, `TAB` will jump over any of these characters:
 
@@ -28,6 +27,20 @@ This can be configured with the `tab-jump-out-delimiters` variable (also availab
 `M-x customize-group RET tab-jump-out`).  The variable becomes
 [buffer-local](https://www.gnu.org/software/emacs/manual/html_node/elisp/Buffer_002dLocal-Variables.html)
 when set, so a mode hook can give it a different value for that mode.
+
+To change the delimiters everywhere, set the default value with `setopt`, `setq-default` or
+Customize.  A plain `setq` in your init file changes only the current buffer.  To change them
+for one mode, use `setq` in that mode's hook:
+
+``` elisp
+;; Everywhere: don't jump over colons.
+(setopt tab-jump-out-delimiters '("}" "]" ")" ">" ";" "`" "'" "\""))
+
+;; Only in Emacs Lisp buffers: don't jump over semicolons.
+(add-hook 'emacs-lisp-mode-hook
+          (lambda ()
+            (setq tab-jump-out-delimiters '("}" "]" ")" ">" ":" "`" "'" "\""))))
+```
 
 ### Where TAB keeps its normal meaning
 
@@ -78,7 +91,7 @@ The package is available on [MELPA](https://melpa.org/), so you can install it w
 
     M-x package-install [RET] tab-jump-out [RET]
 
-If you are using `use-package`, you can use this to enable globally:
+If you are using `use-package`, you can use this to enable it globally:
 
 ``` elisp
 (use-package tab-jump-out
@@ -87,14 +100,20 @@ If you are using `use-package`, you can use this to enable globally:
   (tab-jump-out-global-mode 1))
 ```
 
-If you only want it enabled in certain modes, don’t enable global mode.
+If you only want it enabled in certain modes, don’t enable the global mode.
 Instead, add a hook to those modes:
 
 ``` elisp
 (add-hook 'python-mode-hook #'tab-jump-out-mode)
 ```
 
-You can also do this in use-package with the `:hook` keyword.
+or with use-package's `:hook` keyword:
+
+``` elisp
+(use-package tab-jump-out
+  :ensure t
+  :hook (python-mode . tab-jump-out-mode))
+```
 
 ## License
 
